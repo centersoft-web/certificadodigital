@@ -1,5 +1,985 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certificado digital e assinatura digital | Manuais</title><style>
-:root{color-scheme:light dark;--bg:#f3f6fa;--panel:#fff;--ink:#17263a;--muted:#52677d;--line:#d8e2ed;--accent:#0868c9;--soft:#eaf3ff;--code:#102236}
-@media(prefers-color-scheme:dark){:root{--bg:#101a28;--panel:#19283a;--ink:#eef5ff;--muted:#b6c9dc;--line:#354b61;--accent:#72b7ff;--soft:#213c57;--code:#0b1724}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,Segoe UI,Arial,sans-serif}.top{background:#10365d;color:white;padding:24px clamp(18px,4vw,60px)}.top h1{font-size:clamp(23px,3vw,34px);margin:0}.top p{margin:5px 0 0;color:#d4e6f8}.layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:24px}.content,.nav{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 25px #07182a0b}.content{padding:clamp(18px,3vw,42px);min-width:0}.nav{padding:22px;align-self:start;position:sticky;top:20px}.nav h2{font-size:17px;margin:0 0 14px}.nav button{display:block;width:100%;text-align:left;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:14px;margin:10px 0;font:600 15px/1.35 inherit;cursor:pointer}.nav button[aria-current=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}.nav button:hover{border-color:var(--accent)}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.nav small{display:block;color:var(--muted);font-size:12px;margin-top:15px}.eyebrow{color:var(--accent);font-weight:800;font-size:12px;letter-spacing:.12em}.manual h1{font-size:clamp(24px,3vw,34px);line-height:1.25;margin:8px 0 24px}.manual h2{font-size:23px;margin:32px 0 12px;color:var(--accent)}.manual h3{font-size:19px;margin:28px 0 10px;color:var(--accent)}.manual p{margin:10px 0}.manual .step{border-left:3px solid var(--accent);padding:4px 0 4px 14px}.manual pre{background:var(--code);color:#e9f5ff;padding:17px;border-radius:10px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Consolas,monospace}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td{border:1px solid var(--line);padding:9px}tr:first-child{background:var(--soft);font-weight:700}.footer{padding:0 24px 26px;text-align:center;color:var(--muted);font-size:13px}[hidden]{display:none!important}@media(max-width:800px){.layout{grid-template-columns:1fr;padding:12px}.nav{grid-row:1;position:static}.nav button{margin:7px 0}.content{grid-row:2}}
-.scope{max-width:1402px;margin:20px auto 0;padding:18px 24px;background:var(--soft);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;color:var(--ink)}.scope p{margin:7px 0 0}.scope code{font-family:Consolas,monospace;font-size:.92em}</style></head><body><header class="top"><h1>🔐 Criar certificado digital e assinatura digital</h1><p>Manuais completos para Inno Setup, Windows 11 e seus quatro notebooks</p></header><section class="scope" aria-label="Aplicação a outros programas"><strong>ℹ️ Importante: este procedimento não é exclusivo do Preparador_Setup.exe.</strong><p>Utilizamos <code>Preparador_Setup.exe</code> apenas como exemplo prático. O mesmo certificado de assinatura de código e o SignTool podem ser usados para assinar <strong>outros instaladores e executáveis de sua autoria</strong>, inclusive arquivos <code>.exe</code> e <code>.dll</code> compatíveis. Basta indicar o arquivo desejado no comando de assinatura ou configurar <code>SignTool=MeuCertificado</code> no projeto do Inno Setup. A assinatura identifica o certificado utilizado e ajuda a detectar alterações no arquivo, mas um certificado autoassinado continua sendo de confiança local e não garante ausência de alertas do SmartScreen.</p></section><main class="layout"><section class="content" aria-live="polite"><article id="manual1" class="manual" ><div class="eyebrow">GUIA 1 DE 3</div><h1>Criação e configuração da assinatura digital</h1><h2>Manual de assinatura digital no Inno Setup</h2><p>Windows 11 • Certificado autoassinado • SignTool x64 • Uso local</p><p>Registro do procedimento realizado em 26/12/2026. Este guia reúne o que fizemos, os comandos utilizados e como conferir ou recuperar a configuração.</p><h3>1. Resultado alcançado</h3><p class="step">Instalamos o componente Windows SDK Signing Tools for Desktop Apps.</p><p class="step">Criamos o certificado “Meu Certificado Inno Setup” no usuário atual.</p><p class="step">Assinamos Preparador_Setup.exe e confirmamos a assinatura nas propriedades.</p><p class="step">Importamos o certificado para Autoridades de Certificação Raiz Confiáveis do usuário atual.</p><p class="step">Configuramos o Inno Setup para assinar automaticamente na compilação.</p><p class="step">Compilamos novamente e confirmamos “Esta assinatura digital é válida”.</p><p class="step">Exportamos e guardamos um backup do certificado, conforme informado.</p><p>Limite importante: essa confiança é local. O certificado autoassinado não tem reputação pública e não garante ausência de alertas do SmartScreen.</p><h3>2. Baixar e instalar a ferramenta de assinatura</h3><p class="step">Acesse a página oficial de downloads do Windows SDK: https://learn.microsoft.com/pt-br/windows/apps/windows-sdk/downloads</p><p class="step">Na tabela do Windows 11, escolha o link “Instalador” da versão desejada. Na ocasião, foi utilizada a família 10.0.28000.</p><p class="step">No assistente, escolha “Install the Windows Software Development Kit to this computer”, não a opção de apenas baixar para outro computador.</p><p class="step">Mantenha o destino padrão C:\Program Files (x86)\Windows Kits\10\.</p><p class="step">Na seleção de recursos, desmarque os demais e marque somente “Windows SDK Signing Tools for Desktop Apps”. Conclua a instalação.</p><p>Se você escolher a opção de download para instalação em outro computador, os arquivos podem ficar em Downloads sem instalar o SignTool. Foi essa a dificuldade que corrigimos.</p><h3>3. Localizar o SignTool x64</h3><p>No PowerShell, execute:</p><pre><code>Get-ChildItem &quot;C:\Program Files (x86)\Windows Kits\10\bin&quot; -Filter signtool.exe -Recurse | Select-Object FullName</code></pre><p>Foram encontradas versões x86, x64 e ARM64. Como o notebook usa processador x64, escolhemos:</p><pre><code>C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe</code></pre><h3>4. Criar o certificado autoassinado</h3><p>No PowerShell, no usuário que fará as compilações. Se precisar exportar o certificado depois, inclua explicitamente -KeyExportPolicy Exportable:</p><pre><code>$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject &quot;CN=Meu Certificado Inno Setup&quot; -CertStoreLocation &quot;Cert:\CurrentUser\My&quot; -HashAlgorithm SHA256 -KeyExportPolicy Exportable</code></pre><p>Como o resultado foi atribuído à variável $cert, o comando não mostrou saída. Para verificar:</p><pre><code>$cert | Format-List Subject, Thumbprint, NotAfter, HasPrivateKey</code></pre><p>Conferimos o nome e a presença da chave privada. O certificado já criado na prática tinha validade de 26/12/2026 a 26/12/2027; não é necessário recriá-lo. O parâmetro Exportable é uma recomendação para novas instalações, não uma alteração no certificado existente.</p><h3>5. Assinar manualmente um instalador para testar</h3><p>Arquivo usado no teste:</p><pre><code>C:\Users\alcan\OneDrive\Documentos\Aluguel\Portal do Inquilino\Preparador_Setup.exe</code></pre><p>No PowerShell, execute as linhas abaixo (o arquivo é modificado pela assinatura; guarde uma cópia se precisar do original):</p><pre><code>$arquivo = &quot;C:\Users\alcan\OneDrive\Documentos\Aluguel\Portal do Inquilino\Preparador_Setup.exe&quot;</code></pre><pre><code>$signtool = &quot;C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe&quot;</code></pre><pre><code>&amp; $signtool sign /n &quot;Meu Certificado Inno Setup&quot; /fd SHA256 /v $arquivo</code></pre><p>O resultado foi “Successfully signed”. Em Propriedades &gt; Assinaturas Digitais, a assinatura apareceu, inicialmente com aviso de raiz não confiável.</p><h3>6. Estabelecer confiança local no certificado</h3><p class="step">Em Propriedades do EXE &gt; Assinaturas Digitais &gt; Detalhes &gt; Exibir Certificado, confirme o nome “Meu Certificado Inno Setup”.</p><p class="step">Clique em “Instalar Certificado...”, selecione “Usuário Atual” e “Colocar todos os certificados no repositório a seguir”.</p><p class="step">Escolha “Autoridades de Certificação Raiz Confiáveis”, confira o resumo e conclua somente se for o certificado criado por você.</p><p class="step">Feche as propriedades, abra novamente Assinaturas Digitais &gt; Detalhes e confirme “Esta assinatura digital é válida”.</p><p>Cuidado: confiar em um certificado raiz é uma alteração sensível de segurança. Não importe certificados desconhecidos. Isso não desativa nem substitui o SmartScreen.</p><h3>7. Automatizar no Inno Setup</h3><p class="step">Abra Inno Setup Compiler &gt; Tools &gt; Configure Sign Tools... &gt; Add.</p><p class="step">Cadastre o nome da ferramenta como MeuCertificado (sem espaços).</p><p class="step">No campo do comando, use exatamente:</p><pre><code>&quot;C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe&quot; sign /sha1 THUMBPRINT_DO_CERTIFICADO /fd SHA256 /v $f</code></pre><p class="step">Salve a ferramenta. No arquivo .iss do projeto, acrescente a linha abaixo dentro da seção [Setup] já existente:</p><pre><code>SignTool=MeuCertificado</code></pre><p class="step">Salve com Ctrl+S e compile com F9. A compilação terminou sem erros e a assinatura do novo instalador foi verificada como válida.</p><p>O marcador $f é substituído pelo Inno Setup pelo nome do arquivo a assinar. Configurar o SignTool dentro do compilador também permite assinar componentes usados pelo instalador, em vez de apenas o EXE final.</p><h3>8. Fazer backup do certificado</h3><p class="step">Pressione Windows+R, digite certmgr.msc e abra Pessoal &gt; Certificados.</p><p class="step">Clique com o botão direito em “Meu Certificado Inno Setup” &gt; Todas as Tarefas &gt; Exportar.</p><p class="step">Escolha “Sim, exportar a chave privada” e formato PKCS #12 (.PFX).</p><p class="step">Defina uma senha forte e salve o arquivo em local seguro. Mantenha uma cópia externa protegida e a senha separada.</p><p>O backup foi guardado, conforme você informou. Não registramos o nome exato do arquivo nem sua localização neste manual, por segurança.</p><h3>9. Conferir o backup sem importá-lo</h3><p>Primeiro, confirme a extensão .pfx. Depois, no PowerShell, substitua o caminho abaixo pelo caminho real. Essa inspeção é uma verificação inicial, não substitui um teste de importação e assinatura:</p><pre><code>$backup = Get-PfxCertificate -FilePath &quot;C:\CAMINHO\Backup_Certificado_Inno.pfx&quot;</code></pre><pre><code>$backup | Format-List Subject, Thumbprint, HasPrivateKey</code></pre><p>Digite a senha se solicitada. Procure HasPrivateKey : True; se não aparecer, não conclua imediatamente que o backup falhou. A verificação definitiva é importar o PFX em um usuário de teste autorizado, confirmar HasPrivateKey e assinar um arquivo de teste. Nunca compartilhe a senha ou o PFX.</p><h3>10. Verificações e problemas comuns</h3><p class="step">SignTool não encontrado: confirme que foi feita a instalação local e que “Windows SDK Signing Tools for Desktop Apps” foi selecionado.</p><p class="step">Nenhuma saída após New-SelfSignedCertificate: isso é normal quando o retorno foi salvo em $cert. Use Format-List para conferir.</p><p class="step">Assinatura existente, mas raiz não confiável: confirme a importação do certificado correto no repositório do usuário.</p><p class="step">Compilação sem assinatura: confira Tools &gt; Configure Sign Tools, o nome MeuCertificado e a linha SignTool=MeuCertificado dentro de [Setup].</p><p class="step">Após reinstalar o Windows: será necessário importar o backup PFX com a chave privada e restabelecer a confiança local com cuidado.</p><p class="step">Validade: o certificado criado expira em 26/12/2027. Planeje a substituição antes do vencimento.</p><p class="step">Sem carimbo de data/hora: o teste local funcionou, mas a assinatura pode não permanecer verificável após o vencimento do certificado.</p><h3>11. Fontes e notas</h3><p>Documentação oficial do Inno Setup: https://jrsoftware.org/inno-setup/documentation/topic_setup_signtool.htm</p><p>Documentação Microsoft SignTool: https://learn.microsoft.com/pt-br/windows/win32/seccrypto/using-signtool-to-sign-a-file</p><p>Documentação Microsoft certificados: https://learn.microsoft.com/pt-br/powershell/module/pki/new-selfsignedcertificate</p><p>Este manual descreve a configuração efetivamente realizada na conversa. Caminhos e nomes podem mudar se o SDK for atualizado ou se você trabalhar em outro computador.</p><h3>Nota de revisão: seleção do certificado</h3><p>O comando /n seleciona pelo nome e funcionou no teste realizado. Se houver dois certificados com o mesmo nome após uma substituição, prefira /sha1 seguido do Thumbprint exato. O algoritmo /fd SHA256 é independente do identificador /sha1, que serve somente para localizar o certificado.</p></article><article id="manual2" class="manual" hidden><div class="eyebrow">GUIA 2 DE 3</div><h1>Configuração de outros computadores</h1><h2>Manual complementar | Quatro notebooks</h2><p>Compilar e assinar instaladores do Inno Setup com o mesmo certificado autoassinado</p><p>Complemento ao manual principal. Cenário: notebook 1 já configurado; notebooks 2, 3 e 4 também serão usados para compilar. Procedimento para Windows 11, adaptando os caminhos à arquitetura e à versão do SDK de cada máquina.</p><h3>Visão geral</h3><p class="step">Notebook 1: mantém o certificado original e o backup PFX protegido.</p><p class="step">Notebooks 2, 3 e 4: precisam do Inno Setup, do SignTool, dos arquivos do projeto e da chave privada do certificado para assinar.</p><p class="step">Não é necessário criar um certificado diferente para cada notebook.</p><p class="step">A assinatura válida localmente não garante que o SmartScreen deixará de alertar.</p><h3>1. Preparação segura no notebook principal</h3><p class="step">Confirme que o backup é um .pfx com chave privada e senha forte. Não compartilhe a senha no chat ou por e-mail.</p><p class="step">Copie o PFX para um pendrive criptografado ou outro meio protegido. Evite deixar cópias desnecessárias nos notebooks.</p><p class="step">Tenha os arquivos .iss, fontes, ícones e demais arquivos usados na compilação. Confira caminhos absolutos, que podem mudar entre notebooks.</p><p>Atenção: quem obtiver o PFX e a senha poderá assinar arquivos com a sua identidade. Cada importação aumenta a superfície de risco.</p><h3>2. Instalar as ferramentas em cada notebook</h3><p class="step">Instale o Inno Setup Compiler a partir do site oficial: https://jrsoftware.org/isinfo.php</p><p class="step">Baixe o Windows SDK na página oficial: https://learn.microsoft.com/pt-br/windows/apps/windows-sdk/downloads</p><p class="step">No assistente, escolha instalar neste computador, mantenha o diretório padrão e selecione “Windows SDK Signing Tools for Desktop Apps”.</p><p class="step">Verifique a arquitetura em Configurações &gt; Sistema &gt; Sobre. Em notebooks x64, use a versão x64 do SignTool.</p><p>Para localizar o caminho instalado, no PowerShell:</p><pre><code>Get-ChildItem &quot;C:\Program Files (x86)\Windows Kits\10\bin&quot; -Filter signtool.exe -Recurse | Select-Object FullName</code></pre><p>Exemplo do notebook principal (não presuma que seja idêntico nos outros):</p><pre><code>C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe</code></pre><h3>3. Importar o PFX para poder assinar</h3><p class="step">No notebook secundário, abra o arquivo .pfx de origem confiável e inicie o Assistente de Importação de Certificados.</p><p class="step">Escolha Usuário Atual, preferencialmente o mesmo usuário que executará o Inno Setup.</p><p class="step">Informe a senha do backup e selecione o repositório Pessoal (Personal / My). Não marque a chave privada como exportável sem necessidade.</p><p class="step">Conclua a importação. Abra Windows+R &gt; certmgr.msc &gt; Pessoal &gt; Certificados e encontre “Meu Certificado Inno Setup”.</p><p>No PowerShell, verifique se a chave privada está disponível no usuário que fará a compilação:</p><pre><code>Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq &quot;CN=Meu Certificado Inno Setup&quot; | Format-List Subject,Thumbprint,HasPrivateKey,NotAfter</code></pre><p>O resultado esperado é HasPrivateKey : True. Compare também o Thumbprint com o do notebook principal; não basta o mesmo nome. Se não houver chave privada, pare e confira a exportação do PFX.</p><h3>4. Configurar a confiança local, separadamente</h3><p>Para verificar a assinatura como confiável no próprio notebook, pode ser necessário confiar no certificado público. Essa etapa não é necessária para o ato de assinar, mas altera a política de confiança do usuário.</p><p class="step">Em certmgr.msc &gt; Pessoal &gt; Certificados, localize o certificado correto. Confirme nome e impressão digital com o original.</p><p class="step">Exporte somente a parte pública em .cer, sem a chave privada, ou use uma cópia pública previamente conferida.</p><p class="step">Importe o .cer em Usuário Atual &gt; Autoridades de Certificação Raiz Confiáveis somente após confirmar que é o certificado criado por você.</p><p>Importante: confiar em um certificado autoassinado como raiz é sensível. Nunca importe certificados desconhecidos e não desative o Defender ou o SmartScreen.</p><h3>5. Configurar a assinatura no Inno Setup</h3><p class="step">Abra Inno Setup Compiler &gt; Tools &gt; Configure Sign Tools... &gt; Add.</p><p class="step">Nome: MeuCertificado</p><p class="step">Comando: substitua o caminho pelo SignTool encontrado no notebook. A seleção por /n funciona se houver apenas um certificado com esse nome. Para evitar ambiguidades, prefira /sha1 com o Thumbprint real do certificado importado:</p><pre><code>&quot;C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe&quot; sign /sha1 THUMBPRINT_DO_CERTIFICADO /fd SHA256 /v $f</code></pre><p class="step">No arquivo .iss, dentro da seção [Setup] existente, mantenha:</p><pre><code>SignTool=MeuCertificado</code></pre><p class="step">Salve o projeto e compile com F9.</p><h3>6. Validar em cada notebook</h3><p class="step">Confira se a compilação terminou sem erros.</p><p class="step">Abra o novo EXE &gt; Propriedades &gt; Assinaturas Digitais &gt; Detalhes.</p><p class="step">Confirme “Meu Certificado Inno Setup” e “Esta assinatura digital é válida”.</p><p class="step">Opcional: compare o Thumbprint do certificado usado em cada notebook com o do notebook principal; deve ser o mesmo certificado.</p><p>Nota: o certificado criado no primeiro notebook foi exibido com validade de 26/12/2026 a 26/12/2027. Não foi aplicado carimbo de data/hora na configuração atual.</p><h3>7. Checklist por computador</h3><div class="tablewrap"><table><tr><td>Verificação</td><td>Notebook 2</td><td>Notebook 3</td><td>Notebook 4</td></tr><tr><td>Inno Setup instalado</td><td>☐</td><td>☐</td><td>☐</td></tr><tr><td>SignTool encontrado</td><td>☐</td><td>☐</td><td>☐</td></tr><tr><td>Projeto e dependências copiados</td><td>☐</td><td>☐</td><td>☐</td></tr><tr><td>PFX importado com chave privada</td><td>☐</td><td>☐</td><td>☐</td></tr><tr><td>Confiança local conferida</td><td>☐</td><td>☐</td><td>☐</td></tr><tr><td>MeuCertificado cadastrado</td><td>☐</td><td>☐</td><td>☐</td></tr><tr><td>Compilação e assinatura válidas</td><td>☐</td><td>☐</td><td>☐</td></tr></table></div><h3>8. Problemas comuns e segurança</h3><p class="step">SignTool não encontrado: confirme instalação local do SDK e versão/arquitetura.</p><p class="step">Certificado não encontrado ao assinar: confira a importação no usuário atual e a chave privada.</p><p class="step">Assinatura não confiável: confira a confiança pública local; isso é diferente de possuir a chave privada.</p><p class="step">Projetos não compilam: revise caminhos de arquivos, dependências e permissões.</p><p class="step">Ao terminar a importação, remova cópias temporárias do PFX dos diretórios comuns, mantendo o backup protegido.</p><p class="step">Se algum notebook for perdido ou comprometido, considere o certificado e a chave privada potencialmente expostos e substitua a identidade de assinatura.</p><h3>Referências oficiais</h3><p>Microsoft, Windows SDK: https://learn.microsoft.com/pt-br/windows/apps/windows-sdk/downloads</p><p>Microsoft, SignTool: https://learn.microsoft.com/pt-br/windows/win32/seccrypto/using-signtool-to-sign-a-file</p><p>Microsoft, certificados de desenvolvimento: https://learn.microsoft.com/en-us/windows/apps/dev-tools/winapp-cli/security</p><p>Inno Setup, SignTool: https://jrsoftware.org/inno-setup/documentation/topic_setup_signtool.htm</p><h3>Nota de revisão: segurança da distribuição</h3><p>Os notebooks 2, 3 e 4 só precisam do PFX se forem assinar. Se um notebook for usado apenas para executar o instalador, não importe a chave privada nele. O SmartScreen pode continuar alertando mesmo com assinatura local válida.</p></article><article id="manual3" class="manual" hidden><div class="eyebrow">GUIA 3 DE 3</div><h1>Renovação do certificado</h1><h2>Manual | Substituir certificado vencido</h2><p>Inno Setup + SignTool • Windows 11 • Quatro notebooks</p><p>Certificado atual: Meu Certificado Inno Setup • Validade observada: 26/12/2026 a 26/12/2027</p><h3>Antes de começar</h3><p>Um certificado autoassinado não é renovado automaticamente. Antes do vencimento, crie outro certificado e atualize a configuração. O novo certificado terá outro Thumbprint. Distribua o PFX com chave privada apenas aos notebooks que realmente assinam; para máquinas que só verificam, distribua somente o certificado público .cer.</p><p>Faça isso antes de 26/12/2027, em uma janela de manutenção. Não exclua o certificado antigo nem o backup: instaladores já assinados podem precisar dele para verificação histórica. Como a assinatura atual não tem carimbo de data/hora, arquivos antigos podem deixar de ser verificáveis depois do vencimento. Não remova a confiança antiga precipitadamente.</p><h3>1. Conferir os certificados existentes</h3><p>No PowerShell do notebook principal:</p><pre><code>Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq &quot;CN=Meu Certificado Inno Setup&quot; | Format-Table Subject,Thumbprint,NotAfter,HasPrivateKey -AutoSize</code></pre><p>Registre o Thumbprint do certificado antigo. Se houver vários certificados com o mesmo nome, não escolha pelo nome apenas.</p><h3>2. Criar o novo certificado</h3><p>Para evitar confusão, usaremos um nome com ano: “Meu Certificado Inno Setup 2027”. Ajuste o ano conforme a data real da troca. O novo certificado será diferente do antigo e exigirá nova confiança local.</p><pre><code>$novo = New-SelfSignedCertificate -Type CodeSigningCert -Subject &quot;CN=Meu Certificado Inno Setup 2027&quot; -CertStoreLocation &quot;Cert:\CurrentUser\My&quot; -HashAlgorithm SHA256 -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(1)</code></pre><pre><code>$novo | Format-List Subject,Thumbprint,NotBefore,NotAfter,HasPrivateKey</code></pre><p>Confira HasPrivateKey : True, o período de validade e copie o Thumbprint completo. Confirme também que a chave é exportável antes de depender do backup. A data de vencimento é calculada a partir do dia da criação.</p><h3>3. Fazer backup imediatamente</h3><p class="step">Abra Windows+R &gt; certmgr.msc &gt; Pessoal &gt; Certificados.</p><p class="step">Encontre o NOVO certificado pelo nome e Thumbprint. Clique com o botão direito &gt; Todas as Tarefas &gt; Exportar.</p><p class="step">Escolha “Sim, exportar a chave privada”, formato PKCS #12 (.PFX), senha forte e local protegido.</p><p class="step">Guarde uma cópia externa criptografada. Não compartilhe a senha; não substitua o backup do certificado antigo.</p><p>Opcional: exporte também uma cópia pública .cer, sem chave privada, para estabelecer confiança nos notebooks.</p><h3>4. Configurar confiança local do novo certificado</h3><p class="step">Confirme que o certificado público é o novo, com o Thumbprint registrado.</p><p class="step">No notebook que precisa verificar assinaturas localmente, importe somente o .cer em Usuário Atual &gt; Autoridades de Certificação Raiz Confiáveis, após conferir sua origem.</p><p class="step">Feche e reabra as propriedades do executável após a assinatura para validar o resultado.</p><p>Cuidado: adicionar um certificado como raiz confiável é uma alteração de segurança. Faça isso apenas em computadores seus e nunca para certificados de origem desconhecida. Isso não elimina garantidamente avisos do SmartScreen.</p><h3>5. Atualizar o SignTool no Inno Setup</h3><p>Abra Tools &gt; Configure Sign Tools... e edite a ferramenta “MeuCertificado”. Recomenda-se selecionar o novo certificado pela impressão digital, para evitar ambiguidade.</p><p>Modelo do comando. Substitua NOVO_THUMBPRINT pelo valor real, sem espaços, e confira o caminho do SignTool instalado:</p><pre><code>&quot;C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe&quot; sign /sha1 NOVO_THUMBPRINT /fd SHA256 /v $f</code></pre><p>No arquivo .iss, a seção [Setup] pode continuar exatamente assim:</p><pre><code>SignTool=MeuCertificado</code></pre><p>No Setup Studio, o campo “Nome da ferramenta de assinatura (SignTool)” continua “MeuCertificado”. O que muda é o comando associado à ferramenta no Inno Setup.</p><h3>6. Testar a nova assinatura</h3><p class="step">Compile novamente com F9, usando um projeto de teste ou uma cópia do projeto.</p><p class="step">Abra o novo .exe &gt; Propriedades &gt; Assinaturas Digitais &gt; Detalhes.</p><p class="step">Confirme “Esta assinatura digital é válida”, o nome novo e o novo período de validade.</p><p class="step">Se aparecer erro de certificado, confira Thumbprint, chave privada, validade e repositório do usuário que está compilando.</p><h3>7. Atualizar os notebooks 2, 3 e 4</h3><p class="step">Transfira o novo .pfx de forma protegida para cada notebook que também compila. Importe em Usuário Atual &gt; Pessoal com a senha do backup.</p><p class="step">Verifique HasPrivateKey : True e o Thumbprint. Configure a confiança pública separadamente, se necessária.</p><p class="step">No Inno Setup de cada notebook, edite “MeuCertificado” para usar o novo Thumbprint e o caminho local do signtool.exe.</p><p class="step">Compile um instalador de teste e confira a assinatura digital. Remova cópias temporárias do PFX depois da importação.</p><h3>8. Checklist de conclusão</h3><p class="step">☐ Novo certificado criado e Thumbprint registrado</p><p class="step">☐ Novo PFX com chave privada e senha forte guardado</p><p class="step">☐ Certificado público conferido nos notebooks necessários</p><p class="step">☐ Comando “MeuCertificado” atualizado em cada Inno Setup</p><p class="step">☐ Projeto .iss mantido com SignTool=MeuCertificado</p><p class="step">☐ Novo instalador compilado e assinatura válida</p><p class="step">☐ Certificado antigo e backup preservados em segurança</p><h3>Observações importantes</h3><p>A assinatura de arquivos já compilados não se atualiza sozinha. Para usar o novo certificado, gere e assine novas versões. Se precisar preservar verificabilidade além do vencimento, estude um serviço de carimbo de data/hora RFC 3161 compatível com seu cenário.</p><p>O certificado autoassinado serve para testes e uso local; ele não oferece identidade pública validada por uma autoridade certificadora.</p><h3>Referências</h3><p>Microsoft New-SelfSignedCertificate: https://learn.microsoft.com/pt-br/powershell/module/pki/new-selfsignedcertificate</p><p>Microsoft SignTool: https://learn.microsoft.com/pt-br/windows/win32/seccrypto/using-signtool-to-sign-a-file</p><p>Inno Setup SignTool: https://jrsoftware.org/inno-setup/documentation/topic_setup_signtool.htm</p><h3>Nota de revisão: após a troca</h3><p>Depois de criar o novo certificado, não basta copiar o arquivo .iss: em cada notebook, confirme a importação do PFX, a chave privada, o novo Thumbprint e o comando associado ao nome MeuCertificado. O certificado antigo não deve ser excluído automaticamente.</p></article></section><aside class="nav" aria-label="Navegação dos manuais"><h2>📚 Manuais</h2><button type="button" data-target="manual1" aria-current="true">01 · Criação e configuração da assinatura digital</button><button type="button" data-target="manual2" aria-current="false">02 · Configuração de outros computadores</button><button type="button" data-target="manual3" aria-current="false">03 · Renovação do certificado</button><small>Selecione um manual para abrir seu conteúdo à esquerda. Funciona offline, sem internet.</small></aside></main><footer class="footer">Setup Studio • Documentação pessoal • Não compartilhe arquivos PFX ou senhas</footer><script>(()=>{const buttons=[...document.querySelectorAll('[data-target]')];const pages=[...document.querySelectorAll('.manual')];buttons.forEach(b=>b.addEventListener('click',()=>{pages.forEach(p=>p.hidden=p.id!==b.dataset.target);buttons.forEach(x=>x.setAttribute('aria-current',String(x===b)));document.querySelector('.content').scrollIntoView({behavior:'smooth',block:'start'});}));})();</script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   Certificado digital e assinatura digital | Manuais
+  </title>
+  <style>
+   :root {
+  color-scheme:light dark;
+  --bg:#f3f6fa;
+  --panel:#fff;
+  --ink:#17263a;
+  --muted:#52677d;
+  --line:#d8e2ed;
+  --accent:#0868c9;
+  --soft:#eaf3ff;
+  --code:#102236
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --bg:#101a28;
+    --panel:#19283a;
+    --ink:#eef5ff;
+    --muted:#b6c9dc;
+    --line:#354b61;
+    --accent:#72b7ff;
+    --soft:#213c57;
+    --code:#0b1724
+  }
+}
+* {
+  box-sizing:border-box
+}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.65 system-ui,Segoe UI,Arial,sans-serif
+}
+.top {
+  background:#10365d;
+  color:white;
+  padding:24px clamp(18px,4vw,60px)
+}
+.top h1 {
+  font-size:clamp(23px,3vw,34px);
+  margin:0
+}
+.top p {
+  margin:5px 0 0;
+  color:#d4e6f8
+}
+.layout {
+  max-width:1450px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 300px;
+  gap:24px;
+  padding:24px
+}
+.content,.nav {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:0 8px 25px #07182a0b
+}
+.content {
+  padding:clamp(18px,3vw,42px);
+  min-width:0
+}
+.nav {
+  padding:22px;
+  align-self:start;
+  position:sticky;
+  top:20px
+}
+.nav h2 {
+  font-size:17px;
+  margin:0 0 14px
+}
+.nav button {
+  display:block;
+  width:100%;
+  text-align:left;
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--ink);
+  border-radius:10px;
+  padding:14px;
+  margin:10px 0;
+  font:600 15px/1.35 inherit;
+  cursor:pointer
+}
+.nav button[aria-current=true] {
+  background:var(--soft);
+  border-color:var(--accent);
+  color:var(--accent)
+}
+.nav button:hover {
+  border-color:var(--accent)
+}
+button:focus-visible {
+  outline:3px solid var(--accent);
+  outline-offset:2px
+}
+.nav small {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:15px
+}
+.eyebrow {
+  color:var(--accent);
+  font-weight:800;
+  font-size:12px;
+  letter-spacing:.12em
+}
+.manual h1 {
+  font-size:clamp(24px,3vw,34px);
+  line-height:1.25;
+  margin:8px 0 24px
+}
+.manual h2 {
+  font-size:23px;
+  margin:32px 0 12px;
+  color:var(--accent)
+}
+.manual h3 {
+  font-size:19px;
+  margin:28px 0 10px;
+  color:var(--accent)
+}
+.manual p {
+  margin:10px 0
+}
+.manual .step {
+  border-left:3px solid var(--accent);
+  padding:4px 0 4px 14px
+}
+.manual pre {
+  background:var(--code);
+  color:#e9f5ff;
+  padding:17px;
+  border-radius:10px;
+  overflow-x:auto;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font:13px/1.5 Consolas,monospace
+}
+.tablewrap {
+  overflow-x:auto
+}
+table {
+  border-collapse:collapse;
+  width:100%;
+  font-size:14px
+}
+td {
+  border:1px solid var(--line);
+  padding:9px
+}
+tr:first-child {
+  background:var(--soft);
+  font-weight:700
+}
+.footer {
+  padding:0 24px 26px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px
+}
+[hidden] {
+  display:none!important
+}
+@media(max-width:800px) {
+  .layout {
+    grid-template-columns:1fr;
+    padding:12px
+  }
+  .nav {
+    grid-row:1;
+    position:static
+  }
+  .nav button {
+    margin:7px 0
+  }
+  .content {
+    grid-row:2
+  }
+}
+.scope {
+  max-width:1402px;
+  margin:20px auto 0;
+  padding:18px 24px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  border-left:5px solid var(--accent);
+  border-radius:12px;
+  color:var(--ink)
+}
+.scope p {
+  margin:7px 0 0
+}
+.scope code {
+  font-family:Consolas,monospace;
+  font-size:.92em
+}
+  </style>
+ </head>
+ <body>
+  <header class="top">
+   <h1>
+    🔐 Criar certificado digital e assinatura digital
+   </h1>
+   <p>
+    Manuais completos para Inno Setup, Windows 11 e seus quatro notebooks
+   </p>
+  </header>
+  <section aria-label="Aplicação a outros programas" class="scope">
+   <strong>
+    ℹ️ Importante: este procedimento não é exclusivo do Preparador_Setup.exe.
+   </strong>
+   <p>
+    Utilizamos
+    <code>
+     Preparador_Setup.exe
+    </code>
+    apenas como exemplo prático. O mesmo certificado de assinatura de código e o SignTool podem ser usados para assinar
+    <strong>
+     outros instaladores e executáveis de sua autoria
+    </strong>
+    , inclusive arquivos
+    <code>
+     .exe
+    </code>
+    e
+    <code>
+     .dll
+    </code>
+    compatíveis. Basta indicar o arquivo desejado no comando de assinatura ou configurar
+    <code>
+     SignTool=MeuCertificado
+    </code>
+    no projeto do Inno Setup. A assinatura identifica o certificado utilizado e ajuda a detectar alterações no arquivo, mas um certificado autoassinado continua sendo de confiança local e não garante ausência de alertas do SmartScreen.
+   </p>
+  </section>
+  <main class="layout">
+   <section aria-live="polite" class="content">
+    <article class="manual" id="manual1">
+     <div class="eyebrow">
+      GUIA 1 DE 3
+     </div>
+     <h1>
+      Criação e configuração da assinatura digital
+     </h1>
+     <h2>
+      Manual de assinatura digital no Inno Setup
+     </h2>
+     <p>
+      Windows 11 • Certificado autoassinado • SignTool x64 • Uso local
+     </p>
+     <p>
+      Registro do procedimento realizado em 26/12/2026. Este guia reúne o que fizemos, os comandos utilizados e como conferir ou recuperar a configuração.
+     </p>
+     <h3>
+      1. Resultado alcançado
+     </h3>
+     <p class="step">
+      Instalamos o componente Windows SDK Signing Tools for Desktop Apps.
+     </p>
+     <p class="step">
+      Criamos o certificado “Meu Certificado Inno Setup” no usuário atual.
+     </p>
+     <p class="step">
+      Assinamos Preparador_Setup.exe e confirmamos a assinatura nas propriedades.
+     </p>
+     <p class="step">
+      Importamos o certificado para Autoridades de Certificação Raiz Confiáveis do usuário atual.
+     </p>
+     <p class="step">
+      Configuramos o Inno Setup para assinar automaticamente na compilação.
+     </p>
+     <p class="step">
+      Compilamos novamente e confirmamos “Esta assinatura digital é válida”.
+     </p>
+     <p class="step">
+      Exportamos e guardamos um backup do certificado, conforme informado.
+     </p>
+     <p>
+      Limite importante: essa confiança é local. O certificado autoassinado não tem reputação pública e não garante ausência de alertas do SmartScreen.
+     </p>
+     <h3>
+      2. Baixar e instalar a ferramenta de assinatura
+     </h3>
+     <p class="step">
+      Acesse a página oficial de downloads do Windows SDK: https://learn.microsoft.com/pt-br/windows/apps/windows-sdk/downloads
+     </p>
+     <p class="step">
+      Na tabela do Windows 11, escolha o link “Instalador” da versão desejada. Na ocasião, foi utilizada a família 10.0.28000.
+     </p>
+     <p class="step">
+      No assistente, escolha “Install the Windows Software Development Kit to this computer”, não a opção de apenas baixar para outro computador.
+     </p>
+     <p class="step">
+      Mantenha o destino padrão C:\Program Files (x86)\Windows Kits\10\.
+     </p>
+     <p class="step">
+      Na seleção de recursos, desmarque os demais e marque somente “Windows SDK Signing Tools for Desktop Apps”. Conclua a instalação.
+     </p>
+     <p>
+      Se você escolher a opção de download para instalação em outro computador, os arquivos podem ficar em Downloads sem instalar o SignTool. Foi essa a dificuldade que corrigimos.
+     </p>
+     <h3>
+      3. Localizar o SignTool x64
+     </h3>
+     <p>
+      No PowerShell, execute:
+     </p>
+     <pre><code>Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Filter signtool.exe -Recurse | Select-Object FullName</code></pre>
+     <p>
+      Foram encontradas versões x86, x64 e ARM64. Como o notebook usa processador x64, escolhemos:
+     </p>
+     <pre><code>C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe</code></pre>
+     <h3>
+      4. Criar o certificado autoassinado
+     </h3>
+     <p>
+      No PowerShell, no usuário que fará as compilações. Se precisar exportar o certificado depois, inclua explicitamente -KeyExportPolicy Exportable:
+     </p>
+     <pre><code>$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Meu Certificado Inno Setup" -CertStoreLocation "Cert:\CurrentUser\My" -HashAlgorithm SHA256 -KeyExportPolicy Exportable</code></pre>
+     <p>
+      Como o resultado foi atribuído à variável $cert, o comando não mostrou saída. Para verificar:
+     </p>
+     <pre><code>$cert | Format-List Subject, Thumbprint, NotAfter, HasPrivateKey</code></pre>
+     <p>
+      Conferimos o nome e a presença da chave privada. O certificado já criado na prática tinha validade de 26/12/2026 a 26/12/2027; não é necessário recriá-lo. O parâmetro Exportable é uma recomendação para novas instalações, não uma alteração no certificado existente.
+     </p>
+     <h3>
+      5. Assinar manualmente um instalador para testar
+     </h3>
+     <p>
+      Arquivo usado no teste:
+     </p>
+     <pre><code>C:\Users\alcan\OneDrive\Documentos\Aluguel\Portal do Inquilino\Preparador_Setup.exe</code></pre>
+     <p>
+      No PowerShell, execute as linhas abaixo (o arquivo é modificado pela assinatura; guarde uma cópia se precisar do original):
+     </p>
+     <pre><code>$arquivo = "C:\Users\alcan\OneDrive\Documentos\Aluguel\Portal do Inquilino\Preparador_Setup.exe"</code></pre>
+     <pre><code>$signtool = "C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe"</code></pre>
+     <pre><code>&amp; $signtool sign /n "Meu Certificado Inno Setup" /fd SHA256 /v $arquivo</code></pre>
+     <p>
+      O resultado foi “Successfully signed”. Em Propriedades &gt; Assinaturas Digitais, a assinatura apareceu, inicialmente com aviso de raiz não confiável.
+     </p>
+     <h3>
+      6. Estabelecer confiança local no certificado
+     </h3>
+     <p class="step">
+      Em Propriedades do EXE &gt; Assinaturas Digitais &gt; Detalhes &gt; Exibir Certificado, confirme o nome “Meu Certificado Inno Setup”.
+     </p>
+     <p class="step">
+      Clique em “Instalar Certificado...”, selecione “Usuário Atual” e “Colocar todos os certificados no repositório a seguir”.
+     </p>
+     <p class="step">
+      Escolha “Autoridades de Certificação Raiz Confiáveis”, confira o resumo e conclua somente se for o certificado criado por você.
+     </p>
+     <p class="step">
+      Feche as propriedades, abra novamente Assinaturas Digitais &gt; Detalhes e confirme “Esta assinatura digital é válida”.
+     </p>
+     <p>
+      Cuidado: confiar em um certificado raiz é uma alteração sensível de segurança. Não importe certificados desconhecidos. Isso não desativa nem substitui o SmartScreen.
+     </p>
+     <h3>
+      7. Automatizar no Inno Setup
+     </h3>
+     <p class="step">
+      Abra Inno Setup Compiler &gt; Tools &gt; Configure Sign Tools... &gt; Add.
+     </p>
+     <p class="step">
+      Cadastre o nome da ferramenta como MeuCertificado (sem espaços).
+     </p>
+     <p class="step">
+      No campo do comando, use exatamente:
+     </p>
+     <pre><code>"C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe" sign /sha1 THUMBPRINT_DO_CERTIFICADO /fd SHA256 /v $f</code></pre>
+     <p class="step">
+      Salve a ferramenta. No arquivo .iss do projeto, acrescente a linha abaixo dentro da seção [Setup] já existente:
+     </p>
+     <pre><code>SignTool=MeuCertificado</code></pre>
+     <p class="step">
+      Salve com Ctrl+S e compile com F9. A compilação terminou sem erros e a assinatura do novo instalador foi verificada como válida.
+     </p>
+     <p>
+      O marcador $f é substituído pelo Inno Setup pelo nome do arquivo a assinar. Configurar o SignTool dentro do compilador também permite assinar componentes usados pelo instalador, em vez de apenas o EXE final.
+     </p>
+     <h3>
+      8. Fazer backup do certificado
+     </h3>
+     <p class="step">
+      Pressione Windows+R, digite certmgr.msc e abra Pessoal &gt; Certificados.
+     </p>
+     <p class="step">
+      Clique com o botão direito em “Meu Certificado Inno Setup” &gt; Todas as Tarefas &gt; Exportar.
+     </p>
+     <p class="step">
+      Escolha “Sim, exportar a chave privada” e formato PKCS #12 (.PFX).
+     </p>
+     <p class="step">
+      Defina uma senha forte e salve o arquivo em local seguro. Mantenha uma cópia externa protegida e a senha separada.
+     </p>
+     <p>
+      O backup foi guardado, conforme você informou. Não registramos o nome exato do arquivo nem sua localização neste manual, por segurança.
+     </p>
+     <h3>
+      9. Conferir o backup sem importá-lo
+     </h3>
+     <p>
+      Primeiro, confirme a extensão .pfx. Depois, no PowerShell, substitua o caminho abaixo pelo caminho real. Essa inspeção é uma verificação inicial, não substitui um teste de importação e assinatura:
+     </p>
+     <pre><code>$backup = Get-PfxCertificate -FilePath "C:\CAMINHO\Backup_Certificado_Inno.pfx"</code></pre>
+     <pre><code>$backup | Format-List Subject, Thumbprint, HasPrivateKey</code></pre>
+     <p>
+      Digite a senha se solicitada. Procure HasPrivateKey : True; se não aparecer, não conclua imediatamente que o backup falhou. A verificação definitiva é importar o PFX em um usuário de teste autorizado, confirmar HasPrivateKey e assinar um arquivo de teste. Nunca compartilhe a senha ou o PFX.
+     </p>
+     <h3>
+      10. Verificações e problemas comuns
+     </h3>
+     <p class="step">
+      SignTool não encontrado: confirme que foi feita a instalação local e que “Windows SDK Signing Tools for Desktop Apps” foi selecionado.
+     </p>
+     <p class="step">
+      Nenhuma saída após New-SelfSignedCertificate: isso é normal quando o retorno foi salvo em $cert. Use Format-List para conferir.
+     </p>
+     <p class="step">
+      Assinatura existente, mas raiz não confiável: confirme a importação do certificado correto no repositório do usuário.
+     </p>
+     <p class="step">
+      Compilação sem assinatura: confira Tools &gt; Configure Sign Tools, o nome MeuCertificado e a linha SignTool=MeuCertificado dentro de [Setup].
+     </p>
+     <p class="step">
+      Após reinstalar o Windows: será necessário importar o backup PFX com a chave privada e restabelecer a confiança local com cuidado.
+     </p>
+     <p class="step">
+      Validade: o certificado criado expira em 26/12/2027. Planeje a substituição antes do vencimento.
+     </p>
+     <p class="step">
+      Sem carimbo de data/hora: o teste local funcionou, mas a assinatura pode não permanecer verificável após o vencimento do certificado.
+     </p>
+     <h3>
+      11. Fontes e notas
+     </h3>
+     <p>
+      Documentação oficial do Inno Setup: https://jrsoftware.org/inno-setup/documentation/topic_setup_signtool.htm
+     </p>
+     <p>
+      Documentação Microsoft SignTool: https://learn.microsoft.com/pt-br/windows/win32/seccrypto/using-signtool-to-sign-a-file
+     </p>
+     <p>
+      Documentação Microsoft certificados: https://learn.microsoft.com/pt-br/powershell/module/pki/new-selfsignedcertificate
+     </p>
+     <p>
+      Este manual descreve a configuração efetivamente realizada na conversa. Caminhos e nomes podem mudar se o SDK for atualizado ou se você trabalhar em outro computador.
+     </p>
+     <h3>
+      Nota de revisão: seleção do certificado
+     </h3>
+     <p>
+      O comando /n seleciona pelo nome e funcionou no teste realizado. Se houver dois certificados com o mesmo nome após uma substituição, prefira /sha1 seguido do Thumbprint exato. O algoritmo /fd SHA256 é independente do identificador /sha1, que serve somente para localizar o certificado.
+     </p>
+    </article>
+    <article class="manual" hidden="" id="manual2">
+     <div class="eyebrow">
+      GUIA 2 DE 3
+     </div>
+     <h1>
+      Configuração de outros computadores
+     </h1>
+     <h2>
+      Manual complementar | Quatro notebooks
+     </h2>
+     <p>
+      Compilar e assinar instaladores do Inno Setup com o mesmo certificado autoassinado
+     </p>
+     <p>
+      Complemento ao manual principal. Cenário: notebook 1 já configurado; notebooks 2, 3 e 4 também serão usados para compilar. Procedimento para Windows 11, adaptando os caminhos à arquitetura e à versão do SDK de cada máquina.
+     </p>
+     <h3>
+      Visão geral
+     </h3>
+     <p class="step">
+      Notebook 1: mantém o certificado original e o backup PFX protegido.
+     </p>
+     <p class="step">
+      Notebooks 2, 3 e 4: precisam do Inno Setup, do SignTool, dos arquivos do projeto e da chave privada do certificado para assinar.
+     </p>
+     <p class="step">
+      Não é necessário criar um certificado diferente para cada notebook.
+     </p>
+     <p class="step">
+      A assinatura válida localmente não garante que o SmartScreen deixará de alertar.
+     </p>
+     <h3>
+      1. Preparação segura no notebook principal
+     </h3>
+     <p class="step">
+      Confirme que o backup é um .pfx com chave privada e senha forte. Não compartilhe a senha no chat ou por e-mail.
+     </p>
+     <p class="step">
+      Copie o PFX para um pendrive criptografado ou outro meio protegido. Evite deixar cópias desnecessárias nos notebooks.
+     </p>
+     <p class="step">
+      Tenha os arquivos .iss, fontes, ícones e demais arquivos usados na compilação. Confira caminhos absolutos, que podem mudar entre notebooks.
+     </p>
+     <p>
+      Atenção: quem obtiver o PFX e a senha poderá assinar arquivos com a sua identidade. Cada importação aumenta a superfície de risco.
+     </p>
+     <h3>
+      2. Instalar as ferramentas em cada notebook
+     </h3>
+     <p class="step">
+      Instale o Inno Setup Compiler a partir do site oficial: https://jrsoftware.org/isinfo.php
+     </p>
+     <p class="step">
+      Baixe o Windows SDK na página oficial: https://learn.microsoft.com/pt-br/windows/apps/windows-sdk/downloads
+     </p>
+     <p class="step">
+      No assistente, escolha instalar neste computador, mantenha o diretório padrão e selecione “Windows SDK Signing Tools for Desktop Apps”.
+     </p>
+     <p class="step">
+      Verifique a arquitetura em Configurações &gt; Sistema &gt; Sobre. Em notebooks x64, use a versão x64 do SignTool.
+     </p>
+     <p>
+      Para localizar o caminho instalado, no PowerShell:
+     </p>
+     <pre><code>Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Filter signtool.exe -Recurse | Select-Object FullName</code></pre>
+     <p>
+      Exemplo do notebook principal (não presuma que seja idêntico nos outros):
+     </p>
+     <pre><code>C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe</code></pre>
+     <h3>
+      3. Importar o PFX para poder assinar
+     </h3>
+     <p class="step">
+      No notebook secundário, abra o arquivo .pfx de origem confiável e inicie o Assistente de Importação de Certificados.
+     </p>
+     <p class="step">
+      Escolha Usuário Atual, preferencialmente o mesmo usuário que executará o Inno Setup.
+     </p>
+     <p class="step">
+      Informe a senha do backup e selecione o repositório Pessoal (Personal / My). Não marque a chave privada como exportável sem necessidade.
+     </p>
+     <p class="step">
+      Conclua a importação. Abra Windows+R &gt; certmgr.msc &gt; Pessoal &gt; Certificados e encontre “Meu Certificado Inno Setup”.
+     </p>
+     <p>
+      No PowerShell, verifique se a chave privada está disponível no usuário que fará a compilação:
+     </p>
+     <pre><code>Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq "CN=Meu Certificado Inno Setup" | Format-List Subject,Thumbprint,HasPrivateKey,NotAfter</code></pre>
+     <p>
+      O resultado esperado é HasPrivateKey : True. Compare também o Thumbprint com o do notebook principal; não basta o mesmo nome. Se não houver chave privada, pare e confira a exportação do PFX.
+     </p>
+     <h3>
+      4. Configurar a confiança local, separadamente
+     </h3>
+     <p>
+      Para verificar a assinatura como confiável no próprio notebook, pode ser necessário confiar no certificado público. Essa etapa não é necessária para o ato de assinar, mas altera a política de confiança do usuário.
+     </p>
+     <p class="step">
+      Em certmgr.msc &gt; Pessoal &gt; Certificados, localize o certificado correto. Confirme nome e impressão digital com o original.
+     </p>
+     <p class="step">
+      Exporte somente a parte pública em .cer, sem a chave privada, ou use uma cópia pública previamente conferida.
+     </p>
+     <p class="step">
+      Importe o .cer em Usuário Atual &gt; Autoridades de Certificação Raiz Confiáveis somente após confirmar que é o certificado criado por você.
+     </p>
+     <p>
+      Importante: confiar em um certificado autoassinado como raiz é sensível. Nunca importe certificados desconhecidos e não desative o Defender ou o SmartScreen.
+     </p>
+     <h3>
+      5. Configurar a assinatura no Inno Setup
+     </h3>
+     <p class="step">
+      Abra Inno Setup Compiler &gt; Tools &gt; Configure Sign Tools... &gt; Add.
+     </p>
+     <p class="step">
+      Nome: MeuCertificado
+     </p>
+     <p class="step">
+      Comando: substitua o caminho pelo SignTool encontrado no notebook. A seleção por /n funciona se houver apenas um certificado com esse nome. Para evitar ambiguidades, prefira /sha1 com o Thumbprint real do certificado importado:
+     </p>
+     <pre><code>"C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe" sign /sha1 THUMBPRINT_DO_CERTIFICADO /fd SHA256 /v $f</code></pre>
+     <p class="step">
+      No arquivo .iss, dentro da seção [Setup] existente, mantenha:
+     </p>
+     <pre><code>SignTool=MeuCertificado</code></pre>
+     <p class="step">
+      Salve o projeto e compile com F9.
+     </p>
+     <h3>
+      6. Validar em cada notebook
+     </h3>
+     <p class="step">
+      Confira se a compilação terminou sem erros.
+     </p>
+     <p class="step">
+      Abra o novo EXE &gt; Propriedades &gt; Assinaturas Digitais &gt; Detalhes.
+     </p>
+     <p class="step">
+      Confirme “Meu Certificado Inno Setup” e “Esta assinatura digital é válida”.
+     </p>
+     <p class="step">
+      Opcional: compare o Thumbprint do certificado usado em cada notebook com o do notebook principal; deve ser o mesmo certificado.
+     </p>
+     <p>
+      Nota: o certificado criado no primeiro notebook foi exibido com validade de 26/12/2026 a 26/12/2027. Não foi aplicado carimbo de data/hora na configuração atual.
+     </p>
+     <h3>
+      7. Checklist por computador
+     </h3>
+     <div class="tablewrap">
+      <table>
+       <tr>
+        <td>
+         Verificação
+        </td>
+        <td>
+         Notebook 2
+        </td>
+        <td>
+         Notebook 3
+        </td>
+        <td>
+         Notebook 4
+        </td>
+       </tr>
+       <tr>
+        <td>
+         Inno Setup instalado
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+       </tr>
+       <tr>
+        <td>
+         SignTool encontrado
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+       </tr>
+       <tr>
+        <td>
+         Projeto e dependências copiados
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+       </tr>
+       <tr>
+        <td>
+         PFX importado com chave privada
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+       </tr>
+       <tr>
+        <td>
+         Confiança local conferida
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+       </tr>
+       <tr>
+        <td>
+         MeuCertificado cadastrado
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+       </tr>
+       <tr>
+        <td>
+         Compilação e assinatura válidas
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+        <td>
+         ☐
+        </td>
+       </tr>
+      </table>
+     </div>
+     <h3>
+      8. Problemas comuns e segurança
+     </h3>
+     <p class="step">
+      SignTool não encontrado: confirme instalação local do SDK e versão/arquitetura.
+     </p>
+     <p class="step">
+      Certificado não encontrado ao assinar: confira a importação no usuário atual e a chave privada.
+     </p>
+     <p class="step">
+      Assinatura não confiável: confira a confiança pública local; isso é diferente de possuir a chave privada.
+     </p>
+     <p class="step">
+      Projetos não compilam: revise caminhos de arquivos, dependências e permissões.
+     </p>
+     <p class="step">
+      Ao terminar a importação, remova cópias temporárias do PFX dos diretórios comuns, mantendo o backup protegido.
+     </p>
+     <p class="step">
+      Se algum notebook for perdido ou comprometido, considere o certificado e a chave privada potencialmente expostos e substitua a identidade de assinatura.
+     </p>
+     <h3>
+      Referências oficiais
+     </h3>
+     <p>
+      Microsoft, Windows SDK: https://learn.microsoft.com/pt-br/windows/apps/windows-sdk/downloads
+     </p>
+     <p>
+      Microsoft, SignTool: https://learn.microsoft.com/pt-br/windows/win32/seccrypto/using-signtool-to-sign-a-file
+     </p>
+     <p>
+      Microsoft, certificados de desenvolvimento: https://learn.microsoft.com/en-us/windows/apps/dev-tools/winapp-cli/security
+     </p>
+     <p>
+      Inno Setup, SignTool: https://jrsoftware.org/inno-setup/documentation/topic_setup_signtool.htm
+     </p>
+     <h3>
+      Nota de revisão: segurança da distribuição
+     </h3>
+     <p>
+      Os notebooks 2, 3 e 4 só precisam do PFX se forem assinar. Se um notebook for usado apenas para executar o instalador, não importe a chave privada nele. O SmartScreen pode continuar alertando mesmo com assinatura local válida.
+     </p>
+    </article>
+    <article class="manual" hidden="" id="manual3">
+     <div class="eyebrow">
+      GUIA 3 DE 3
+     </div>
+     <h1>
+      Renovação do certificado
+     </h1>
+     <h2>
+      Manual | Substituir certificado vencido
+     </h2>
+     <p>
+      Inno Setup + SignTool • Windows 11 • Quatro notebooks
+     </p>
+     <p>
+      Certificado atual: Meu Certificado Inno Setup • Validade observada: 26/12/2026 a 26/12/2027
+     </p>
+     <h3>
+      Antes de começar
+     </h3>
+     <p>
+      Um certificado autoassinado não é renovado automaticamente. Antes do vencimento, crie outro certificado e atualize a configuração. O novo certificado terá outro Thumbprint. Distribua o PFX com chave privada apenas aos notebooks que realmente assinam; para máquinas que só verificam, distribua somente o certificado público .cer.
+     </p>
+     <p>
+      Faça isso antes de 26/12/2027, em uma janela de manutenção. Não exclua o certificado antigo nem o backup: instaladores já assinados podem precisar dele para verificação histórica. Como a assinatura atual não tem carimbo de data/hora, arquivos antigos podem deixar de ser verificáveis depois do vencimento. Não remova a confiança antiga precipitadamente.
+     </p>
+     <h3>
+      1. Conferir os certificados existentes
+     </h3>
+     <p>
+      No PowerShell do notebook principal:
+     </p>
+     <pre><code>Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq "CN=Meu Certificado Inno Setup" | Format-Table Subject,Thumbprint,NotAfter,HasPrivateKey -AutoSize</code></pre>
+     <p>
+      Registre o Thumbprint do certificado antigo. Se houver vários certificados com o mesmo nome, não escolha pelo nome apenas.
+     </p>
+     <h3>
+      2. Criar o novo certificado
+     </h3>
+     <p>
+      Para evitar confusão, usaremos um nome com ano: “Meu Certificado Inno Setup 2027”. Ajuste o ano conforme a data real da troca. O novo certificado será diferente do antigo e exigirá nova confiança local.
+     </p>
+     <pre><code>$novo = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Meu Certificado Inno Setup 2027" -CertStoreLocation "Cert:\CurrentUser\My" -HashAlgorithm SHA256 -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(1)</code></pre>
+     <pre><code>$novo | Format-List Subject,Thumbprint,NotBefore,NotAfter,HasPrivateKey</code></pre>
+     <p>
+      Confira HasPrivateKey : True, o período de validade e copie o Thumbprint completo. Confirme também que a chave é exportável antes de depender do backup. A data de vencimento é calculada a partir do dia da criação.
+     </p>
+     <h3>
+      3. Fazer backup imediatamente
+     </h3>
+     <p class="step">
+      Abra Windows+R &gt; certmgr.msc &gt; Pessoal &gt; Certificados.
+     </p>
+     <p class="step">
+      Encontre o NOVO certificado pelo nome e Thumbprint. Clique com o botão direito &gt; Todas as Tarefas &gt; Exportar.
+     </p>
+     <p class="step">
+      Escolha “Sim, exportar a chave privada”, formato PKCS #12 (.PFX), senha forte e local protegido.
+     </p>
+     <p class="step">
+      Guarde uma cópia externa criptografada. Não compartilhe a senha; não substitua o backup do certificado antigo.
+     </p>
+     <p>
+      Opcional: exporte também uma cópia pública .cer, sem chave privada, para estabelecer confiança nos notebooks.
+     </p>
+     <h3>
+      4. Configurar confiança local do novo certificado
+     </h3>
+     <p class="step">
+      Confirme que o certificado público é o novo, com o Thumbprint registrado.
+     </p>
+     <p class="step">
+      No notebook que precisa verificar assinaturas localmente, importe somente o .cer em Usuário Atual &gt; Autoridades de Certificação Raiz Confiáveis, após conferir sua origem.
+     </p>
+     <p class="step">
+      Feche e reabra as propriedades do executável após a assinatura para validar o resultado.
+     </p>
+     <p>
+      Cuidado: adicionar um certificado como raiz confiável é uma alteração de segurança. Faça isso apenas em computadores seus e nunca para certificados de origem desconhecida. Isso não elimina garantidamente avisos do SmartScreen.
+     </p>
+     <h3>
+      5. Atualizar o SignTool no Inno Setup
+     </h3>
+     <p>
+      Abra Tools &gt; Configure Sign Tools... e edite a ferramenta “MeuCertificado”. Recomenda-se selecionar o novo certificado pela impressão digital, para evitar ambiguidade.
+     </p>
+     <p>
+      Modelo do comando. Substitua NOVO_THUMBPRINT pelo valor real, sem espaços, e confira o caminho do SignTool instalado:
+     </p>
+     <pre><code>"C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe" sign /sha1 NOVO_THUMBPRINT /fd SHA256 /v $f</code></pre>
+     <p>
+      No arquivo .iss, a seção [Setup] pode continuar exatamente assim:
+     </p>
+     <pre><code>SignTool=MeuCertificado</code></pre>
+     <p>
+      No Setup Studio, o campo “Nome da ferramenta de assinatura (SignTool)” continua “MeuCertificado”. O que muda é o comando associado à ferramenta no Inno Setup.
+     </p>
+     <h3>
+      6. Testar a nova assinatura
+     </h3>
+     <p class="step">
+      Compile novamente com F9, usando um projeto de teste ou uma cópia do projeto.
+     </p>
+     <p class="step">
+      Abra o novo .exe &gt; Propriedades &gt; Assinaturas Digitais &gt; Detalhes.
+     </p>
+     <p class="step">
+      Confirme “Esta assinatura digital é válida”, o nome novo e o novo período de validade.
+     </p>
+     <p class="step">
+      Se aparecer erro de certificado, confira Thumbprint, chave privada, validade e repositório do usuário que está compilando.
+     </p>
+     <h3>
+      7. Atualizar os notebooks 2, 3 e 4
+     </h3>
+     <p class="step">
+      Transfira o novo .pfx de forma protegida para cada notebook que também compila. Importe em Usuário Atual &gt; Pessoal com a senha do backup.
+     </p>
+     <p class="step">
+      Verifique HasPrivateKey : True e o Thumbprint. Configure a confiança pública separadamente, se necessária.
+     </p>
+     <p class="step">
+      No Inno Setup de cada notebook, edite “MeuCertificado” para usar o novo Thumbprint e o caminho local do signtool.exe.
+     </p>
+     <p class="step">
+      Compile um instalador de teste e confira a assinatura digital. Remova cópias temporárias do PFX depois da importação.
+     </p>
+     <h3>
+      8. Checklist de conclusão
+     </h3>
+     <p class="step">
+      ☐ Novo certificado criado e Thumbprint registrado
+     </p>
+     <p class="step">
+      ☐ Novo PFX com chave privada e senha forte guardado
+     </p>
+     <p class="step">
+      ☐ Certificado público conferido nos notebooks necessários
+     </p>
+     <p class="step">
+      ☐ Comando “MeuCertificado” atualizado em cada Inno Setup
+     </p>
+     <p class="step">
+      ☐ Projeto .iss mantido com SignTool=MeuCertificado
+     </p>
+     <p class="step">
+      ☐ Novo instalador compilado e assinatura válida
+     </p>
+     <p class="step">
+      ☐ Certificado antigo e backup preservados em segurança
+     </p>
+     <h3>
+      Observações importantes
+     </h3>
+     <p>
+      A assinatura de arquivos já compilados não se atualiza sozinha. Para usar o novo certificado, gere e assine novas versões. Se precisar preservar verificabilidade além do vencimento, estude um serviço de carimbo de data/hora RFC 3161 compatível com seu cenário.
+     </p>
+     <p>
+      O certificado autoassinado serve para testes e uso local; ele não oferece identidade pública validada por uma autoridade certificadora.
+     </p>
+     <h3>
+      Referências
+     </h3>
+     <p>
+      Microsoft New-SelfSignedCertificate: https://learn.microsoft.com/pt-br/powershell/module/pki/new-selfsignedcertificate
+     </p>
+     <p>
+      Microsoft SignTool: https://learn.microsoft.com/pt-br/windows/win32/seccrypto/using-signtool-to-sign-a-file
+     </p>
+     <p>
+      Inno Setup SignTool: https://jrsoftware.org/inno-setup/documentation/topic_setup_signtool.htm
+     </p>
+     <h3>
+      Nota de revisão: após a troca
+     </h3>
+     <p>
+      Depois de criar o novo certificado, não basta copiar o arquivo .iss: em cada notebook, confirme a importação do PFX, a chave privada, o novo Thumbprint e o comando associado ao nome MeuCertificado. O certificado antigo não deve ser excluído automaticamente.
+     </p>
+    </article>
+   </section>
+   <aside aria-label="Navegação dos manuais" class="nav">
+    <h2>
+     📚 Manuais
+    </h2>
+    <button aria-current="true" data-target="manual1" type="button">
+     01 · Criação e configuração da assinatura digital
+    </button>
+    <button aria-current="false" data-target="manual2" type="button">
+     02 · Configuração de outros computadores
+    </button>
+    <button aria-current="false" data-target="manual3" type="button">
+     03 · Renovação do certificado
+    </button>
+    <small>
+     Selecione um manual para abrir seu conteúdo à esquerda. Funciona offline, sem internet.
+    </small>
+   </aside>
+  </main>
+  <footer class="footer">
+   Setup Studio • Documentação pessoal • Não compartilhe arquivos PFX ou senhas
+  </footer>
+  <script>
+   (()=>{const buttons=[...document.querySelectorAll('[data-target]')];const pages=[...document.querySelectorAll('.manual')];buttons.forEach(b=>b.addEventListener('click',()=>{pages.forEach(p=>p.hidden=p.id!==b.dataset.target);buttons.forEach(x=>x.setAttribute('aria-current',String(x===b)));document.querySelector('.content').scrollIntoView({behavior:'smooth',block:'start'});}));})();
+  </script>
+ </body>
+</html>
